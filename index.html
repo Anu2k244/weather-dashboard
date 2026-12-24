@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head><title>Weather Dashboard</title></head>
+<body>
+<h2>Weather Dashboard</h2>
+<input id="city" placeholder="Enter city name">
+<button onclick="getWeather()">Search</button>
+<p id="result"></p>
+<script>
+async function getWeather() {
+  const city = document.getElementById('city').value;
+  const result = document.getElementById('result');
+  if (!city) { result.innerText = 'Please enter a city name'; return; }
+  result.innerText = 'Loading...';
+  try {
+    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}`);
+    const geoData = await geo.json();
+    if (!geoData.results) { result.innerText = 'City not found'; return; }
+    const { latitude, longitude, name } = geoData.results[0];
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+    const data = await res.json();
+    result.innerText = `${name}: ${data.current_weather.temperature}°C, Wind ${data.current_weather.windspeed} km/h`;
+  } catch (e) {
+    result.innerText = 'Network error, try again';
+  }
+}
+</script>
+</body>
+</html>
